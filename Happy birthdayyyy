@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Letter for Ashi ✨</title>
+  <style>
+    :root {
+      --bg: #0b0d19;
+      --env-bg: #1e2238;
+      --env-border: #2a2f4c;
+      --flap-color: #252a45;
+      --letter-bg: #141726;
+      --accent: #ff4b72;
+      --spidey-red: #e62429;
+      --spidey-blue: #0088ff;
+      --text: #f0f3f9;
+      --text-dim: #a0aab8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px 80px;
+      overflow-x: hidden;
+    }
+
+    /* Top Scroll Progress */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--spidey-red), var(--accent), var(--spidey-blue));
+      width: 0%;
+      z-index: 100;
+    }
+
+    /* Background Stars */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Outer Wrapper */
+    .wrapper {
+      width: 100%;
+      max-width: 600px;
+      margin-top: 40px;
+      perspective: 1000px;
+    }
+
+    /* Envelope Main Container */
+    .envelope-box {
+      width: 100%;
+      background: var(--env-bg);
+      border: 1px solid var(--env-border);
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      transition: all 0.5s ease;
+      overflow: hidden;
+    }
+
+    /* Envelope Top Flap */
+    .envelope-flap {
+      width: 0; 
+      height: 0; 
+      border-left: 280px solid transparent;
+      border-right: 280px solid transparent;
+      border-top: 140px solid var(--flap-color);
+      margin: 0 auto;
+      transform-origin: top;
+      transition: transform 0.6s ease, border-top-color 0.4s ease;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Heart Seal */
+    .seal-btn {
+      position: absolute;
+      top: -125px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.2rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.3s ease;
+      z-index: 3;
+    }
+    .seal-btn:hover { transform: translateX(-50%) scale(1.2); }
+
+    .open-instruction {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Inner Letter (Hidden until opened) */
+    .letter-container {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 1s ease-in-out, opacity 0.8s ease-in-out, padding 0.5s ease;
+      background: var(--letter-bg);
+      border-radius: 16px;
+      margin: 0 15px 15px;
+      padding: 0 20px;
+    }
+
+    /* Open State Classes */
+    .envelope-box.open .envelope-flap {
+      transform: rotateX(180deg);
+      border-top-color: transparent;
+      z-index: 0;
+    }
+    .envelope-box.open .letter-container {
+      max-height: 4000px; /* Allows smooth expanding of long content */
+      opacity: 1;
+      padding: 25px 20px;
+    }
+
+    /* Internal Content Elements */
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .timer {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .media-placeholder {
+      width: 100%;
+      height: 180px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 10px;
+      border: 1px dashed rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .media-placeholder img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .spidey-btn {
+      background: linear-gradient(135deg, var(--spidey-red), var(--spidey-blue));
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .sparkle-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+  <canvas id="starfield"></canvas>
+
+  <div class="wrapper">
+    <div class="envelope-box" id="envelopeBox">
+      
+      <!-- Envelope Flap + Seal -->
+      <div class="envelope-flap" onclick="toggleEnvelope()">
+        <div class="seal-btn" id="sealIcon">💌</div>
+      </div>
+
+      <div class="open-instruction" id="instruction">Tap the seal to open Ashi's letter</div>
+
+      <!-- Envelope Inner Content -->
+      <div class="letter-container">
+        
+        <header>
+          <h1>Happy Birthday, Ashi! ✨</h1>
+          <p style="color: var(--text-dim);">A birthday collection just for you</p>
+        </header>
+
+        <!-- Countdown -->
+        <div class="countdown-box">
+          <div style="font-size: 0.85rem; color: var(--text-dim);">COUNTDOWN TO MIDNIGHT</div>
+          <div id="timer" class="timer">00h 00m 00s</div>
+        </div>
+
+        <!-- Rio's Chapter -->
+        <div class="card">
+          <h2>🐱 Chapter: Rio</h2>
+          <p>Dedicated strictly to Rio's greatness.</p>
+          <div class="media-placeholder">
+            <span>[ Insert Rio's Photo ]</span>
+          </div>
+        </div>
+
+        <!-- Spidey Section I -->
+        <div class="card">
+          <h2>🕷️ Spidey Masterpiece I</h2>
+          <p>Across the Spider-Verse appreciation section.</p>
+          <button class="spidey-btn" onclick="triggerWeb()">Thwip! 🕸️</button>
+        </div>
+
+        <!-- Spidey Section II -->
+        <div class="card">
+          <h2>🕷️ Spidey Masterpiece II</h2>
+          <p>The iconic web-slinger vault.</p>
+        </div>
+
+        <!-- Voice Note -->
+        <div class="card">
+          <h2>🎙️ Voice Note</h2>
+          <p style="margin-bottom: 10px; color: var(--text-dim); font-size: 0.9rem;">Press play to listen:</p>
+          <audio controls style="width: 100%;">
+            <source src="voice-note.mp3" type="audio/mpeg">
+            Your browser does not support audio playback.
+          </audio>
+        </div>
+
+        <!-- Doodle Archive -->
+        <div class="card">
+          <h2>✍️ Archived Doodle</h2>
+          <div class="media-placeholder">
+            <span>[ Saved Doodle Photo ]</span>
+          </div>
+        </div>
+
+        <!-- Bouquet Archive -->
+        <div class="card">
+          <h2>🌹 Archived Bouquet</h2>
+          <div class="media-placeholder">
+            <span>[ Saved Bouquet Photo ]</span>
+          </div>
+        </div>
+
+        <!-- Extra Lore -->
+        <div class="card">
+          <details>
+            <summary>👀 Uncover Hidden Memory / Lore</summary>
+            <div class="media-placeholder" style="margin-top: 10px;">
+              <span>[ Hidden Screenshot Memory ]</span>
+            </div>
+          </details>
+        </div>
+
+        <!-- Secret Birthday Note -->
+        <div class="card" style="text-align: center;">
+          <h2>💙 Secret Birthday Note</h2>
+          <p style="color: var(--text-dim); margin-top: 8px; line-height: 1.5;">
+            Happy Birthday Ashi! Hope you enjoyed unboxing this interactive envelope. Have an incredible year ahead!
+          </p>
+          <button class="sparkle-btn" onclick="burstSparkles()">✨ Burst Sparkles</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Open/Close Envelope Toggle
+    function toggleEnvelope() {
+      const box = document.getElementById('envelopeBox');
+      const seal = document.getElementById('sealIcon');
+      const instruction = document.getElementById('instruction');
+
+      box.classList.toggle('open');
+
+      if (box.classList.contains('open')) {
+        seal.innerText = '💖';
+        instruction.innerText = '';
+      } else {
+        seal.innerText = '💌';
+        instruction.innerText = 'Tap the seal to open Ashi\'s letter';
+      }
+    }
+
+    // Scroll Progress
+    window.onscroll = () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById("progress-bar").style.width = (winScroll / height) * 100 + "%";
+    };
+
+    // Countdown Timer
+    const targetDate = new Date();
+    targetDate.setHours(24,0,0,0);
+
+    function updateTimer() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        document.getElementById("timer").innerHTML = "HAPPY BIRTHDAY!";
+        return;
+      }
+
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("timer").innerHTML = 
+        `${hours < 10 ? '0'+hours : hours}h ${minutes < 10 ? '0'+minutes : minutes}m ${seconds < 10 ? '0'+seconds : seconds}s`;
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // Spidey Web Animation
+    function triggerWeb() {
+      const web = document.createElement("div");
+      web.innerText = "🕸️";
+      web.style.position = "fixed";
+      web.style.left = Math.random() * 80 + 10 + "vw";
+      web.style.top = "100vh";
+      web.style.fontSize = "3rem";
+      web.style.transition = "transform 1s ease-out, opacity 1s";
+      web.style.zIndex = "999";
+      document.body.appendChild(web);
+
+      setTimeout(() => {
+        web.style.transform = "translateY(-80vh) scale(1.5)";
+      }, 50);
+
+      setTimeout(() => {
+        web.style.opacity = "0";
+        setTimeout(() => web.remove(), 1000);
+      }, 800);
+    }
+
+    function burstSparkles() {
+      for(let i = 0; i < 12; i++) {
+        setTimeout(triggerWeb, i * 100);
+      }
+    }
+
+    // Canvas Background
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 70; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+  </script>
+</body>
+</html>
